@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+/*
+  Mohr design tokens
+  Mohr (مہر) is the seal pressed on a bill. The brand is an emerald seal (zamurrad):
+  deep emerald ink, a thin line of gold like a ring setting, and clean white paper.
+  The emerald-cut octagon appears in the logo and the PAID stamp.
+*/
+@theme {
+  --color-desk: #edf2ef;
+  --color-paper: #ffffff;
+  --color-ink: #0f2a23;
+  --color-emerald: #0b6b4d;
+  --color-emerald-deep: #064a36;
+  --color-gold: #9a6b12;
+  --color-danger: #b42318;
+  --color-graphite: #56645e;
+  --color-rule: #d3ddd8;
+  --color-mist: #e2f0e9;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-desk);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+
+::selection {
+  background: #bfe3d2;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-emerald);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Form fields: underlined like writing on a ruled line, not boxed. */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--color-rule);
+  padding: 0.45rem 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  border-radius: 0;
+  transition: border-color 0.15s;
+}
+.field::placeholder {
+  color: #96a39d;
+}
+.field:hover {
+  border-bottom-color: #b2c1ba;
+}
+.field:focus {
+  outline: none;
+  border-bottom-color: var(--color-emerald);
+}
+.field:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 0 0 var(--color-emerald);
+}
+textarea.field {
+  resize: vertical;
+  min-height: 2.6rem;
+  line-height: 1.5;
+}
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2356645e' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+  padding-right: 1.25rem;
+}
+input[type="number"].field::-webkit-inner-spin-button {
+  opacity: 0.4;
+}
+
+.label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-graphite);
+  letter-spacing: 0.01em;
+}
+
+/* The perforation between the stub and the bill. */
+.perforation {
+  background-image: radial-gradient(circle at center, var(--color-desk) 3.2px, transparent 3.6px);
+  background-size: 12px 14px;
+  background-repeat: repeat-y;
+  background-position: center top;
+}
+
+/* The ruled paper inside the bill-book template. */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    #e2e9e5 31px,
+    #e2e9e5 32px
+  );
+}
+
+/* PAID stamp: drops in when a person marks a bill paid. */
+@keyframes stamp {
+  0% {
+    transform: rotate(-12deg) scale(2.2);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(-12deg) scale(0.94);
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(-12deg) scale(1);
+    opacity: 0.85;
+  }
+}
+.stamp {
+  transform: rotate(-12deg);
+  opacity: 0.85;
+}
+.stamp-animate {
+  animation: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.toast {
+  animation: toast-in 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Long-form content on landing pages */
+.prose-bb h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 2.5rem 0 0.75rem;
+}
+.prose-bb p {
+  line-height: 1.7;
+  color: #2b3933;
+  margin: 0 0 1rem;
+  max-width: 68ch;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
