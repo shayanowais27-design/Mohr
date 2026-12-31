@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers config: serves the static site that `npm run build` puts in ./out
+  "name": "mohr",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
