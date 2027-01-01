@@ -19,8 +19,8 @@ export default function Privacy() {
       <p>The PDF is generated inside your browser. Nothing is sent to a server to create it.</p>
       <h2>Analytics</h2>
       <p>
-        If the site owner turns on analytics, it counts page visits only (for example which pages are popular). It never
-        reads what you type into the invoice.
+        The site counts page visits and which buttons are used (for example how many PDFs were downloaded) to see what
+        helps people. It never reads or sends what you type into the invoice.
       </p>
       <h2>Deleting your data</h2>
       <p>

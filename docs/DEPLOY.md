@@ -35,3 +35,7 @@ Cloudflare dashboard → **Web Analytics → Add a site** → enter the site add
 Google Search Console verification works the same way: build variable `NEXT_PUBLIC_GOOGLE_VERIFICATION` = the `content` value of Google's HTML tag.
 
 After deploy, follow the launch checklist in [SEO-GEO.md](SEO-GEO.md).
+
+## Usage analytics (what people actually do)
+
+Cloudflare Web Analytics counts visits. To count actions (PDF downloads, shares, examples filled, invoices marked paid, quotations converted, backups), create a free Google Analytics 4 property, copy its Measurement ID (`G-XXXXXXX`) and add the build variable `NEXT_PUBLIC_GA_ID`, then redeploy. Events appear in GA4 → Reports → Engagement → Events. Only the action name and document type are sent, never invoice content.

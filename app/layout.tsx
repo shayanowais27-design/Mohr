@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import "@fontsource/bricolage-grotesque/500.css";
-import "@fontsource/bricolage-grotesque/700.css";
-import "@fontsource/instrument-sans/400.css";
-import "@fontsource/instrument-sans/500.css";
-import "@fontsource/instrument-sans/600.css";
+import localFont from "next/font/local";
 import "@fontsource/noto-nastaliq-urdu/arabic-500.css";
 import "./globals.css";
 import { SITE, SITE_URL } from "@/lib/site";
@@ -12,9 +8,29 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ToastHost } from "@/components/Toast";
 
+// Self-hosted and preloaded by Next.js, with a size-matched fallback so text does not jump when fonts load.
+const display = localFont({
+  src: [
+    { path: "./fonts/bricolage-grotesque-latin-500-normal.woff2", weight: "500" },
+    { path: "./fonts/bricolage-grotesque-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+const sans = localFont({
+  src: [
+    { path: "./fonts/instrument-sans-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/instrument-sans-latin-500-normal.woff2", weight: "500" },
+    { path: "./fonts/instrument-sans-latin-600-normal.woff2", weight: "600" },
+  ],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
 // Set these in the hosting dashboard (build variables). No code change needed.
 const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 const GOOGLE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION;
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,7 +60,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
@@ -56,6 +72,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <SiteFooter />
         <ToastHost />
+        {GA_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
+            </Script>
+          </>
+        )}
         {CF_ANALYTICS_TOKEN && (
           <Script
             defer

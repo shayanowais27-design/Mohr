@@ -9,6 +9,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { bumpCounter, deleteDoc, exportBackup, importBackup, listDocs, nextNumber, saveDoc } from "@/lib/storage";
 import type { DocType, InvoiceDoc } from "@/lib/types";
 import { toast } from "./Toast";
+import { track } from "@/lib/analytics";
 
 type Filter = "all" | DocType | "unpaid" | "paid";
 
@@ -99,6 +100,7 @@ export function DocumentsList() {
   async function download(d: InvoiceDoc) {
     try {
       await downloadBlob(await renderPdfBlob(d), pdfFileName(d));
+      track("pdf_download", { doc_type: d.type, template: d.template, currency: d.currency, from: "documents" });
     } catch (e) {
       if ((e as { code?: string }).code !== "declined") toast("The PDF could not be created.", "error");
     }
@@ -109,6 +111,7 @@ export function DocumentsList() {
     try {
       await downloadBlob(blob, `mohr-backup-${new Date().toISOString().slice(0, 10)}.json`);
       toast("Backup downloaded");
+      track("backup_download");
     } catch (e) {
       if ((e as { code?: string }).code !== "declined") toast("The backup could not be saved.", "error");
     }

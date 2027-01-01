@@ -2,10 +2,10 @@ import Link from "next/link";
 import { LogoMark } from "./Logo";
 import { SITE } from "@/lib/site";
 
+// Document types live in the tabs above the editor, so the header links elsewhere.
 const NAV = [
-  { href: "/quotation-generator/", label: "Quotation" },
-  { href: "/receipt-generator/", label: "Receipt" },
-  { href: "/sales-tax-invoice-pakistan/", label: "Sales tax invoice" },
+  { href: "/freelancer-invoice/", label: "For freelancers" },
+  { href: "/about/", label: "About" },
 ];
 
 export function SiteHeader() {
@@ -16,7 +16,7 @@ export function SiteHeader() {
           <LogoMark />
           <span className="font-display text-[1.2rem] font-bold tracking-tight">{SITE.name}</span>
         </Link>
-        <nav aria-label="Document types" className="ml-auto hidden items-center gap-5 text-sm text-graphite md:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-5 text-sm text-graphite md:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="hover:text-ink">
               {n.label}

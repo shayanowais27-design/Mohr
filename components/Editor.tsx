@@ -5,7 +5,7 @@ import Link from "next/link";
 import { computeTotals, lineAmount, num } from "@/lib/calc";
 import { ACCENTS, DOC_TYPES, docMeta, emptyParty, newDoc, sampleDoc, uid } from "@/lib/defaults";
 import { downloadBlob, imageToDataUrl, pdfFileName, renderPdfBlob } from "@/lib/files";
-import { CURRENCIES, formatMoney, formatNumber } from "@/lib/format";
+import { CURRENCIES, formatDate, formatMoney, formatNumber } from "@/lib/format";
 import {
   bumpCounter,
   getDoc,
@@ -20,6 +20,7 @@ import {
 import type { DocType, InvoiceDoc, LineItem, Party, PaymentInfo, TemplateId } from "@/lib/types";
 import { InvoicePreview, ScaledPage } from "./InvoicePreview";
 import { toast } from "./Toast";
+import { track } from "@/lib/analytics";
 
 /* ------------------------------------------------------------------ */
 /* Small building blocks                                               */
@@ -295,6 +296,7 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
     ex.number = doc!.number;
     setDoc(ex);
     toast("Example filled in. Change anything you like.");
+    track("example_filled", { doc_type: doc!.type });
   }
 
   function pickClient(name: string) {
@@ -318,6 +320,7 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
       const blob = await renderPdfBlob(doc!);
       await downloadBlob(blob, pdfFileName(doc!));
       toast("PDF downloaded");
+      track("pdf_download", { doc_type: doc!.type, template: doc!.template, currency: doc!.currency });
     } catch (e) {
       if ((e as { code?: string }).code === "declined") return;
       console.error(e);
@@ -341,10 +344,12 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
       const file = new File([blob], pdfFileName(d), { type: "application/pdf" });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text });
+        track("share", { doc_type: d.type, method: "share_sheet" });
       } else {
         await downloadBlob(blob, file.name);
         window.open(`https://wa.me/?text=${encodeURIComponent(text + "\n(PDF attached)")}`, "_blank", "noopener");
         toast("PDF downloaded. Attach it in the WhatsApp chat.");
+        track("share", { doc_type: d.type, method: "whatsapp_web" });
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError") toast("Sharing did not work on this browser. Use Download PDF.", "error");
@@ -353,10 +358,60 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
     }
   }
 
+  /**
+   * Email: a website cannot attach files to Gmail by itself, so on phones we use the share sheet
+   * (Gmail gets the PDF attached), and on computers we download the PDF and open a Gmail draft
+   * with the client's address, subject and message already written.
+   */
+  async function emailInvoice() {
+    const problem = validate();
+    if (problem) return toast(problem, "error");
+    const d = doc!;
+    const total = formatMoney(isReceipt || isQuote ? totals!.total : totals!.balance, d.currency);
+    const subject = `${meta.title} ${d.number}${d.from.name ? ` from ${d.from.name}` : ""}`;
+    const due = !isReceipt && d.dueDate ? `, due ${formatDate(d.dueDate)}` : "";
+    const body = [
+      `Hello${d.to.name ? ` ${d.to.name}` : ""},`,
+      "",
+      isReceipt
+        ? `Please find attached receipt ${d.number} for ${total}. Thank you for your payment.`
+        : `Please find attached ${meta.title.toLowerCase()} ${d.number} for ${total}${due}.`,
+      "",
+      "Thank you,",
+      d.from.name || "",
+    ].join("\n");
+    const isPhone = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+    setBusy("share");
+    try {
+      persist(d);
+      const blob = await renderPdfBlob(d);
+      const file = new File([blob], pdfFileName(d), { type: "application/pdf" });
+      if (isPhone && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: subject, text: body });
+        track("email", { doc_type: d.type, method: "share_sheet" });
+      } else {
+        await downloadBlob(blob, file.name);
+        const url =
+          "https://mail.google.com/mail/?view=cm&fs=1" +
+          `&to=${encodeURIComponent(d.to.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.open(url, "_blank", "noopener");
+        toast("PDF downloaded. Drag it into the Gmail draft to attach it.");
+        track("email", { doc_type: d.type, method: "gmail_draft" });
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") toast("Email did not open. Use Download PDF and attach it.", "error");
+    } finally {
+      setBusy("");
+    }
+  }
+
   function togglePaid() {
     const paid = doc!.status !== "paid";
     update("status", paid ? "paid" : "unpaid");
-    if (paid) setStampKey((k) => k + 1);
+    if (paid) {
+      setStampKey((k) => k + 1);
+      track("mark_paid", { doc_type: doc!.type });
+    }
     toast(paid ? "Marked as paid" : "Marked as unpaid");
   }
 
@@ -374,10 +429,11 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
     };
     setDoc(inv);
     toast(`Invoice ${inv.number} created from quotation ${doc!.number}`);
+    track("quotation_converted");
   }
 
   return (
-    <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
+    <div className="fade-in mx-auto max-w-[1320px] px-4 sm:px-6">
       {/* Document type switch: drawn as the coloured tabs of a bill book */}
       <div className="no-print flex flex-col-reverse gap-2 sm:flex-row sm:items-end">
         <div
@@ -395,7 +451,7 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
                 onClick={() => switchType(t.id)}
                 className={`shrink-0 whitespace-nowrap rounded-t-lg px-4 pb-2.5 pt-2 text-sm font-semibold transition-colors ${
                   active
-                    ? "bg-paper text-ink shadow-[inset_0_3px_0_var(--color-gold)]"
+                    ? "bg-paper text-emerald-deep shadow-[inset_0_4px_0_var(--color-gold)]"
                     : "bg-transparent text-graphite hover:bg-white/50 hover:text-ink"
                 }`}
               >
@@ -810,7 +866,12 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
               ))}
             </div>
             <div className="mt-6">
-              <span className="label">Ink colour</span>
+              <span className="label">
+                Ink colour:{" "}
+                <span className="font-semibold text-ink">
+                  {ACCENTS.find((a) => a.hex === doc.accent)?.name ?? "Custom"}
+                </span>
+              </span>
               <div className="mt-2 flex flex-wrap gap-2.5" role="radiogroup" aria-label="Ink colour">
                 {ACCENTS.map((a) => (
                   <button
@@ -849,6 +910,9 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
               </button>
               <button onClick={shareWhatsApp} disabled={!!busy} className="btn btn-secondary">
                 {busy === "share" ? "Preparing…" : "Send on WhatsApp"}
+              </button>
+              <button onClick={emailInvoice} disabled={!!busy} className="btn btn-secondary">
+                Email
               </button>
               {!isReceipt && !isQuote && (
                 <button onClick={togglePaid} className="btn btn-secondary">
