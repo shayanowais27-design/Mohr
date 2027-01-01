@@ -903,24 +903,24 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
         <div
           className={`min-w-0 overflow-x-clip border-rule bg-[#dbe5e0] lg:block lg:border-l ${view === "preview" ? "block" : "hidden"}`}
         >
-          <div className="px-4 pb-28 pt-5 sm:px-8 lg:sticky lg:top-[59px] lg:max-h-[calc(100dvh-59px)] lg:overflow-y-auto lg:pb-6 lg:pt-0">
+          <div data-lenis-prevent className="px-4 pb-28 pt-5 sm:px-8 lg:sticky lg:top-[59px] lg:max-h-[calc(100dvh-59px)] lg:overflow-y-auto lg:pb-6 lg:pt-0">
             <div className="no-print sticky top-0 z-10 -mx-8 mb-4 hidden flex-wrap items-center gap-2 bg-[#dbe5e0]/95 px-8 pb-3 pt-5 backdrop-blur lg:flex">
-              <button onClick={downloadPdf} disabled={!!busy} className="btn btn-primary">
+              <button onClick={downloadPdf} disabled={!!busy} className="btn btn-primary btn-sm">
                 {busy === "pdf" ? "Preparing PDF…" : "Download PDF"}
               </button>
-              <button onClick={shareWhatsApp} disabled={!!busy} className="btn btn-secondary">
+              <button onClick={shareWhatsApp} disabled={!!busy} className="btn btn-secondary btn-sm">
                 {busy === "share" ? "Preparing…" : "Send on WhatsApp"}
               </button>
-              <button onClick={emailInvoice} disabled={!!busy} className="btn btn-secondary">
+              <button onClick={emailInvoice} disabled={!!busy} className="btn btn-secondary btn-sm">
                 Email
               </button>
               {!isReceipt && !isQuote && (
-                <button onClick={togglePaid} className="btn btn-secondary">
+                <button onClick={togglePaid} className="btn btn-secondary btn-sm">
                   {doc.status === "paid" ? "Mark as unpaid" : "Mark as paid"}
                 </button>
               )}
               {isQuote && (
-                <button onClick={convertToInvoice} className="btn btn-secondary">
+                <button onClick={convertToInvoice} className="btn btn-secondary btn-sm">
                   Convert to invoice
                 </button>
               )}

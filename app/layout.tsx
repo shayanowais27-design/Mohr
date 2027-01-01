@@ -7,6 +7,7 @@ import { SITE, SITE_URL } from "@/lib/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ToastHost } from "@/components/Toast";
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 // Self-hosted and preloaded by Next.js, with a size-matched fallback so text does not jump when fonts load.
 const display = localFont({
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <SiteFooter />
         <ToastHost />
+        <SmoothScroll />
         {GA_ID && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
