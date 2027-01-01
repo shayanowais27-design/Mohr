@@ -68,7 +68,7 @@ function Section({
     <details open={defaultOpen} className="group border-t border-rule first:border-t-0" id={id}>
       <summary className="flex cursor-pointer list-none items-baseline gap-3 py-5 [&::-webkit-details-marker]:hidden">
         <h2 className="font-display text-[1.15rem] font-bold tracking-tight">{title}</h2>
-        {hint && <span className="truncate text-sm text-graphite">{hint}</span>}
+        {hint && <span className="truncate text-sm text-graphite group-open:hidden">{hint}</span>}
         <svg
           className="ml-auto h-3 w-3 shrink-0 text-graphite transition-transform group-open:rotate-180"
           viewBox="0 0 10 6"
@@ -376,9 +376,6 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
     toast(`Invoice ${inv.number} created from quotation ${doc!.number}`);
   }
 
-  const actionBtn =
-    "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60";
-
   return (
     <div className="mx-auto max-w-[1320px] px-4 sm:px-6">
       {/* Document type switch: drawn as the coloured tabs of a bill book */}
@@ -407,11 +404,11 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
             );
           })}
         </div>
-        <div className="flex items-center gap-4 text-sm sm:ml-auto sm:pb-2">
-          <button onClick={loadExample} className="text-graphite underline-offset-4 hover:text-ink hover:underline">
+        <div className="flex items-center gap-2 sm:ml-auto sm:pb-2">
+          <button onClick={loadExample} className="btn btn-secondary btn-sm">
             Fill an example
           </button>
-          <button onClick={() => startNew()} className="font-semibold text-emerald underline-offset-4 hover:underline">
+          <button onClick={() => startNew()} className="btn btn-secondary btn-sm">
             New {meta.label.toLowerCase()}
           </button>
         </div>
@@ -509,6 +506,7 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
                 onChange={(e) => setFrom("email", e.target.value)}
               />
               <Field
+                className={isTax ? "" : "col-span-2"}
                 label={isTax ? "NTN" : "NTN (optional)"}
                 value={doc.from.ntn}
                 onChange={(e) => setFrom("ntn", e.target.value)}
@@ -560,7 +558,7 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
           </Section>
 
           <Section title="Items" hint={`${doc.items.length} ${doc.items.length === 1 ? "line" : "lines"}`}>
-            <ol className="space-y-4">
+            <ol className="space-y-7">
               {doc.items.map((it, i) => (
                 <li key={it.id} className="grid grid-cols-[1.25rem_1fr] gap-x-2">
                   <span className="pt-[1.55rem] text-xs font-semibold text-gold tabular">{i + 1}</span>
@@ -628,7 +626,7 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
             <button
               type="button"
               onClick={() => update("items", [...doc.items, { id: uid(), description: "", qty: 1, rate: 0 }])}
-              className="mt-5 w-full rounded-lg border border-dashed border-[#b5c4bd] py-2.5 text-sm font-semibold text-emerald hover:border-emerald hover:bg-mist/50"
+              className="btn btn-secondary btn-sm mt-6"
             >
               Add item
             </button>
@@ -799,8 +797,8 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
                   role="radio"
                   aria-checked={doc.template === t.id}
                   onClick={() => update("template", t.id)}
-                  className={`group rounded-lg p-1.5 text-left transition-colors ${
-                    doc.template === t.id ? "bg-mist ring-2 ring-emerald" : "hover:bg-desk"
+                  className={`group rounded-lg p-1.5 text-left ring-2 transition-colors ${
+                    doc.template === t.id ? "ring-emerald" : "ring-[#c9d5cf] hover:ring-[#9fb3a9]"
                   }`}
                 >
                   <div className="aspect-[3/4] overflow-hidden rounded border border-rule bg-white">
@@ -844,41 +842,24 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
         <div
           className={`min-w-0 overflow-x-clip border-rule bg-[#dbe5e0] lg:block lg:border-l ${view === "preview" ? "block" : "hidden"}`}
         >
-          <div className="px-4 pb-28 pt-5 sm:px-8 lg:sticky lg:top-14 lg:max-h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:pb-6">
-            <div className="no-print mb-4 hidden flex-wrap items-center gap-2 lg:flex">
-              <button
-                onClick={downloadPdf}
-                disabled={!!busy}
-                className={`${actionBtn} bg-emerald-deep text-white hover:bg-emerald`}
-              >
+          <div className="px-4 pb-28 pt-5 sm:px-8 lg:sticky lg:top-[59px] lg:max-h-[calc(100dvh-59px)] lg:overflow-y-auto lg:pb-6 lg:pt-0">
+            <div className="no-print sticky top-0 z-10 -mx-8 mb-4 hidden flex-wrap items-center gap-2 bg-[#dbe5e0]/95 px-8 pb-3 pt-5 backdrop-blur lg:flex">
+              <button onClick={downloadPdf} disabled={!!busy} className="btn btn-primary">
                 {busy === "pdf" ? "Preparing PDF…" : "Download PDF"}
               </button>
-              <button
-                onClick={shareWhatsApp}
-                disabled={!!busy}
-                className={`${actionBtn} bg-paper text-[#0d7a43] ring-1 ring-[#0d7a43]/40 hover:ring-[#0d7a43]`}
-              >
+              <button onClick={shareWhatsApp} disabled={!!busy} className="btn btn-secondary">
                 {busy === "share" ? "Preparing…" : "Send on WhatsApp"}
               </button>
               {!isReceipt && !isQuote && (
-                <button
-                  onClick={togglePaid}
-                  className={`${actionBtn} bg-paper text-ink ring-1 ring-ink/15 hover:ring-ink/40`}
-                >
+                <button onClick={togglePaid} className="btn btn-secondary">
                   {doc.status === "paid" ? "Mark as unpaid" : "Mark as paid"}
                 </button>
               )}
               {isQuote && (
-                <button
-                  onClick={convertToInvoice}
-                  className={`${actionBtn} bg-paper text-ink ring-1 ring-ink/15 hover:ring-ink/40`}
-                >
+                <button onClick={convertToInvoice} className="btn btn-secondary">
                   Convert to invoice
                 </button>
               )}
-              <button onClick={() => persist(doc, false)} className={`${actionBtn} text-graphite hover:text-ink`}>
-                Save
-              </button>
               <div className="ml-auto text-right">
                 <div className="text-xs text-graphite">{isReceipt ? "Received" : t_label(doc)}</div>
                 <div className="font-display text-xl font-bold tabular">
@@ -930,7 +911,7 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
               <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" />
             </svg>
           </button>
-          <button onClick={downloadPdf} disabled={!!busy} className={`${actionBtn} bg-emerald-deep text-white`}>
+          <button onClick={downloadPdf} disabled={!!busy} className="btn btn-primary">
             {busy === "pdf" ? "Preparing…" : "Download PDF"}
           </button>
         </div>

@@ -90,6 +90,43 @@ input[type="number"].field::-webkit-inner-spin-button {
   opacity: 0.4;
 }
 
+/* Button system: three variants only (Floto audit: keep styles few and consistent). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.6rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: background-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+.btn:disabled {
+  opacity: 0.6;
+}
+.btn-primary {
+  background: var(--color-emerald-deep);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--color-emerald);
+}
+.btn-secondary {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px #b9c7c0;
+}
+.btn-secondary:hover {
+  box-shadow: inset 0 0 0 1px var(--color-emerald);
+  color: var(--color-emerald-deep);
+}
+.btn-sm {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8125rem;
+}
+
 .label {
   display: block;
   font-size: 0.75rem;

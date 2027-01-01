@@ -85,11 +85,11 @@ export function LandingView({ page }: { page: LandingPage }) {
             <p className="mt-4 max-w-[62ch] text-[1.02rem] leading-relaxed text-[#36443e]">{page.lede}</p>
           </div>
           <ul
-            className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-ink lg:flex-col lg:items-end lg:text-right"
+            className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm font-medium text-ink lg:flex-col"
             aria-label="What you get"
           >
             {["No sign-up", "No watermark", "No invoice limit", "Data stays on your device"].map((t) => (
-              <li key={t} className="flex items-center gap-2 lg:flex-row-reverse">
+              <li key={t} className="flex items-center gap-2">
                 <svg viewBox="0 0 10 10" className="h-2.5 w-2.5 shrink-0" aria-hidden>
                   <polygon points="3,0 7,0 10,3 10,7 7,10 3,10 0,7 0,3" fill="var(--color-gold)" />
                 </svg>

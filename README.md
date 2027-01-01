@@ -42,7 +42,7 @@ npm run build      # static site in ./out
 
 ## Deploy for free
 
-See [docs/DEPLOY.md](docs/DEPLOY.md). Short version: push to GitHub, connect the repo to **Cloudflare Pages**, build command `npm run build`, output folder `out`. You get `https://mohr.pages.dev` at zero cost.
+See [docs/DEPLOY.md](docs/DEPLOY.md). Live on Vercel: import the GitHub repo, press Deploy. Free.
 
 ## Project documents
 

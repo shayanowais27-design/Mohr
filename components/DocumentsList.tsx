@@ -141,16 +141,10 @@ export function DocumentsList() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button
-            onClick={backup}
-            className="rounded-full bg-paper px-4 py-2 text-sm font-semibold ring-1 ring-ink/15 hover:ring-ink/40"
-          >
+          <button onClick={backup} className="btn btn-secondary">
             Download backup
           </button>
-          <button
-            onClick={() => fileInput.current?.click()}
-            className="rounded-full bg-paper px-4 py-2 text-sm font-semibold ring-1 ring-ink/15 hover:ring-ink/40"
-          >
+          <button onClick={() => fileInput.current?.click()} className="btn btn-secondary">
             Restore
           </button>
           <input
@@ -209,10 +203,7 @@ export function DocumentsList() {
         <div className="mt-6 bg-paper px-8 py-14 text-center">
           <h2 className="font-display text-xl font-bold">No documents yet</h2>
           <p className="mt-2 text-graphite">Your invoices appear here as soon as you add a client or an item.</p>
-          <Link
-            href="/"
-            className="mt-5 inline-block rounded-full bg-emerald-deep px-5 py-2.5 text-sm font-semibold text-white"
-          >
+          <Link href="/" className="btn btn-primary mt-5">
             Make your first invoice
           </Link>
         </div>

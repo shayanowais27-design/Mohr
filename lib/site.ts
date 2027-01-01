@@ -1,8 +1,8 @@
 /**
- * Change SITE_URL once you deploy (e.g. https://mohr.pages.dev or your own domain).
+ * Change SITE_URL once you deploy (e.g. https://mohr-invoice.vercel.app or your own domain).
  * It is used for canonical URLs, the sitemap and structured data.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mohr.pages.dev").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://mohr-invoice.vercel.app").replace(/\/$/, "");
 
 export const SITE = {
   name: "Mohr",
