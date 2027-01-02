@@ -24,7 +24,7 @@ export function ToastHost() {
   return (
     <div
       aria-live="polite"
-      className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-50 flex flex-col items-center gap-2 px-4"
+      className="no-print pointer-events-none fixed inset-x-0 bottom-24 z-50 lg:bottom-5 flex flex-col items-center gap-2 px-4"
     >
       {items.map((t) => (
         <div

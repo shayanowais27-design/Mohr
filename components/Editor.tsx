@@ -934,6 +934,31 @@ export function Editor({ initialType = "invoice" }: { initialType?: DocType }) {
                 </div>
               </div>
             </div>
+            {/* Phone: the actions the desktop toolbar has but the bottom bar does not */}
+            <div className="no-print mb-4 flex flex-wrap items-center gap-2 lg:hidden">
+              <button onClick={emailInvoice} disabled={!!busy} className="btn btn-secondary btn-sm">
+                Email
+              </button>
+              {!isReceipt && !isQuote && (
+                <button onClick={togglePaid} className="btn btn-secondary btn-sm">
+                  {doc.status === "paid" ? "Mark as unpaid" : "Mark as paid"}
+                </button>
+              )}
+              {isQuote && (
+                <button onClick={convertToInvoice} className="btn btn-secondary btn-sm">
+                  Convert to invoice
+                </button>
+              )}
+              <div className="ml-auto text-right">
+                <div className="text-xs text-graphite">{isReceipt ? "Received" : t_label(doc)}</div>
+                <div className="font-display text-lg font-bold tabular">
+                  {formatMoney(
+                    isReceipt || isQuote || doc.status === "paid" ? totals.total : totals.balance,
+                    doc.currency,
+                  )}
+                </div>
+              </div>
+            </div>
             <ScaledPage>
               <InvoicePreview doc={doc} stampKey={stampKey} />
             </ScaledPage>
